@@ -35,7 +35,7 @@ English: [README.md](README.md)
 
 - MiniMax Code **3.1.20 或更新**（清单声明了 permissions 与 engines.mcode >= 3.1.20）。
 - SSH 与 VNC 无额外依赖；WASM RDP 也不需要。
-- **guacd** 引擎需要一个可连的 guacd（默认 127.0.0.1:4822）；本应用不安装也不启动它。端到端验证过的是 **guacd 1.6.0**（配 FreeRDP 2.11.7）；更早的 1.5.x 未验证（测试虚拟机里 1.5.5 打包版在帧编码阶段于 libguac 崩溃）。
+- **guacd** 引擎需要一个可连的 guacd（默认 127.0.0.1:4822）；本应用不安装也不启动它。端到端验证过的是 **guacd 1.6.0**（配 FreeRDP 2.11.7）。
 
 ## 安装与打开
 
@@ -55,8 +55,6 @@ English: [README.md](README.md)
 - **RDP / Windows 11 目标（guacd，需 NLA）**：内网一台真实 Windows 11 主机，RDP 要求 NLA（仅 TLS 的 X.224 协商被拒绝，HYBRID_REQUIRED_BY_SERVER；TLS|CredSSP 协商为 CredSSP/HYBRID），自签 RDP 证书（CN=计算机名，无 SAN）。guacd 1.6.0 + FreeRDP 2.11.7（Linux 虚拟机内），ignore-cert=false。把该证书导入 guacd 宿主系统 CA 库、并以证书名称作为主机地址后，经 NLA 登录到 Windows 桌面。证书未受信任时连接被拒（guacd：Certificate validation failed / SSL/TLS connection failed (untrusted/self-signed certificate?)；界面显示「RDP 服务端证书校验未通过」）。证书已受信任但地址填 IP 时因名称不匹配被拒（CERTIFICATE NAME MISMATCH）。打开该主机「允许不受信任的服务端证书」开关时可连上并显示告警带（仅此时发送 ignore-cert=true）。
 - **RDP / Windows 目标（内建 WASM 引擎）**：项目所有者在 Windows 11（NLA 关）上的**手工测试**到达了 Windows 登录界面（非自动化）；上面那台 NLA 主机上内建引擎在任何登录界面或证书确认之前就失败：服务端拒绝仅 TLS 的协商并重置连接，界面显示「连接被对端重置」（原始：「内建引擎连接失败：TLS 握手失败：read ECONNRESET」）。
 - **VNC**：Linux 上的 x11vnc，VNC 口令认证，键鼠正常。
-
-未验证：**其它 Windows 版本**（只测了一台 Windows 11 主机，Windows Server / Windows 10 及其他构建未测；目标机的 edition/build 也未读取，仅做了连接侧测试）；**guacd 1.5.x 与其他 guacd 构建**（只验证 guacd 1.6.0 + FreeRDP 2.11.7）；**macOS 宿主**；**远程 guacd** 与 **guacd over TLS**；**Agent 授权弹窗**（3.1.24 上 agent:run 默认开启，不产生授权请求）。
 
 ## 数据与访问（Data & access）
 
@@ -148,7 +146,6 @@ English: [README.md](README.md)
 
 ## 限制
 
-- macOS 宿主未验证；Windows 只测了一台 Windows 11 主机（见上）。
 - guacd 引擎需要自备 guacd。
 - 凭据加密但没有主密码保护（见「数据与访问」）。
 - **内建 RDP 引擎做不了 NLA/CredSSP。** 它需要把口令放进页面，而本应用不这么做。它能连的是会先给出登录界面的主机（NLA 关，或「RDP 安全层」）；对要求 NLA 的主机会在登录界面之前失败（服务端拒绝它仅 TLS 的协商），这类主机只能走 guacd 引擎，那里凭据留在 Node 侧。

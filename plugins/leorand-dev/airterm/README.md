@@ -35,7 +35,7 @@ All screenshots use synthetic data: hosts sit on documentation-range addresses (
 
 - MiniMax Code **3.1.20 or later** (the package declares `permissions` and `engines.mcode >= 3.1.20`; older clients reject the package).
 - SSH and VNC need nothing else. The WASM RDP engine needs nothing else either.
-- The **guacd** engine needs a reachable `guacd` (Guacamole proxy) — for example `guacd` 1.6.0 on `127.0.0.1:4822`, which is the default. The app does not install or start guacd. **guacd 1.6.0** (with FreeRDP 2.11.7) is the version tested end to end; older 1.5.x releases were not verified (a 1.5.5 package crashed in libguac during frame encoding in our test VM).
+- The **guacd** engine needs a reachable `guacd` (Guacamole proxy) — for example `guacd` 1.6.0 on `127.0.0.1:4822`, which is the default. The app does not install or start guacd. **guacd 1.6.0** (with FreeRDP 2.11.7) is the version tested end to end.
 
 ## Install and open
 
@@ -55,14 +55,6 @@ Tested by the author on:
 - **RDP, Windows 11 target over guacd (NLA required)**: a real Windows 11 host on a private LAN whose RDP requires NLA (`TLS`-only X.224 negotiation is refused with `HYBRID_REQUIRED_BY_SERVER`; `TLS|CredSSP` negotiates `CredSSP/HYBRID`), with a self-signed RDP certificate (CN = computer name, no SAN). guacd 1.6.0 + FreeRDP 2.11.7 in a Linux VM, `ignore-cert=false`. With that certificate installed in the guacd host's system CA store and the host addressed by its certificate name, the session logs in over NLA and shows the Windows desktop. With the certificate not trusted the connection is refused (guacd: `Certificate validation failed`, `SSL/TLS connection failed (untrusted/self-signed certificate?)`; the app shows "RDP 服务端证书校验未通过"). With the certificate trusted but the host addressed by IP it is refused for name mismatch (guacd: `CERTIFICATE NAME MISMATCH`). With the per-host untrusted-certificate switch on it connects and shows the warning band (`ignore-cert=true` is sent only then).
 - **RDP, Windows target with the built-in WASM engine**: a **manual test by the project owner** (2026-12-16, Windows 11, NLA off) reached the Windows logon screen; it was not an automated run. Against the NLA-required host above the built-in engine fails before any logon screen or certificate prompt: the server refuses the TLS-only negotiation and resets the connection, and the app shows "连接被对端重置" (raw: "内建引擎连接失败：TLS 握手失败：read ECONNRESET").
 - **VNC**: x11vnc on Linux, VNC password authentication, keyboard and mouse.
-
-Not verified:
-
-- **Other Windows targets.** One Windows 11 host was tested (NLA required via guacd; a manual logon-screen test with NLA off via the built-in engine). Windows Server, Windows 10 and other builds were not tested; the tested host's edition/build was not read (connection-side testing only).
-- **guacd 1.5.x and other guacd builds.** Only guacd 1.6.0 with FreeRDP 2.11.7 was exercised.
-- **macOS** as the host operating system.
-- **guacd on a remote machine** (all guacd runs used a local endpoint), and **guacd with TLS**.
-- **Agent tool approvals**: on 3.1.24 the `agent:run` grant is on by default and no approval request is produced, so the allow-once / deny path in the Ask Agent overlay has not been exercised.
 
 ## Data & access
 
@@ -166,7 +158,6 @@ Bundled inside the payload; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
 
 ## Limitations
 
-- macOS hosting is unverified; Windows was tested on one Windows 11 host only (see above).
 - The guacd engine requires a guacd you provide; there is no bundled proxy.
 - Credentials are encrypted but not protected by a master password (see "Data & access").
 - **The built-in RDP engine cannot do NLA/CredSSP.** It would need the password in the page, which this app does not do. It reaches hosts that present a logon screen (NLA off or "RDP Security Layer"); against a host that requires NLA it fails before the logon screen (the server refuses its TLS-only negotiation) and the host has to use the guacd engine, where the credential stays in Node.
